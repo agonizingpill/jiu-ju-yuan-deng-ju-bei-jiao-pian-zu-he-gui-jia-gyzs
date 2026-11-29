@@ -2,6 +2,7 @@ from domain.gel_reels_model import gel_reels
 from domain.gel_curves_model import gel_curves
 from domain.color_profiles_model import color_profiles
 from domain.filter_boxes_model import filter_boxes
+from domain.light_sheets_model import light_sheets, light_readings
 
 FIXTURES = [
     (gel_reels, [{'code': 'REEL-H', 'family': '耐热树脂', 'aged': True, 'eligible': True},
@@ -102,4 +103,23 @@ FIXTURES = [
   'token': 'fixture'}]),
     (filter_boxes, [{'code': 'BOX-F', 'kind': '耐热树脂', 'aged': False, 'space': 4, 'contents': ['NMF-0']},
  {'code': 'BOX-H', 'kind': '耐热树脂', 'aged': True, 'space': 2, 'contents': []}]),
+    (light_sheets, [
+ {'code': 'LT-01', 'reel': 'REEL-H',
+  'measured': [0.81, 0.5, None, None], 'estimates': [None, None, None, None],
+  'estimate_version': 0, 'sealed': False},
+ {'code': 'LT-02', 'reel': 'REEL-F',
+  'measured': [0.14, None, None, None], 'estimates': [None, None, None, None],
+  'estimate_version': 0, 'sealed': False},
+ {'code': 'LT-03', 'reel': 'REEL-H',
+  'measured': [0.09, 0.28, 0.69, 0.8], 'estimates': [None, None, None, None],
+  'estimate_version': 1, 'sealed': True}]),
+    (light_readings, [
+ {'sheet': 'LT-01', 'band': 1, 'value': 0.81, 'submitter': 'operator@demo.test', 'status': 'active'},
+ {'sheet': 'LT-01', 'band': 2, 'value': 0.5, 'submitter': 'operator@demo.test', 'status': 'active'},
+ {'sheet': 'LT-02', 'band': 1, 'value': 0.14, 'submitter': 'operator@demo.test', 'status': 'active'},
+ {'sheet': 'LT-02', 'band': 1, 'value': 0.17, 'submitter': 'reviewer@demo.test', 'status': 'disputed'},
+ {'sheet': 'LT-03', 'band': 1, 'value': 0.09, 'submitter': 'operator@demo.test', 'status': 'accepted'},
+ {'sheet': 'LT-03', 'band': 2, 'value': 0.28, 'submitter': 'operator@demo.test', 'status': 'accepted'},
+ {'sheet': 'LT-03', 'band': 3, 'value': 0.69, 'submitter': 'operator@demo.test', 'status': 'accepted'},
+ {'sheet': 'LT-03', 'band': 4, 'value': 0.8, 'submitter': 'operator@demo.test', 'status': 'accepted'}]),
 ]

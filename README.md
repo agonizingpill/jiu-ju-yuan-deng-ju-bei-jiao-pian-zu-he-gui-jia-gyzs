@@ -10,6 +10,9 @@
 - 可见波段扫描 `gel_curves`，字段为 `reel`（胶片卷）、`bands`（四波段透过率）、`rechecked`（已复测）。模型约束位于 `backend/domain/gel_curves_model.py`，规则位于 `gel_curves_service.py`。
 - 成分谱签条 `color_profiles`，字段为 `curve`（色片曲线）、`weights`（非负成分谱）、`dominant`（主成分编号）、`error_value`（重构均误）、`token`（计算凭据）。模型约束位于 `backend/domain/color_profiles_model.py`，规则位于 `color_profiles_service.py`。
 - 色片收纳盒 `filter_boxes`，字段为 `kind`（介质）、`aged`（收纳批龄）、`space`（空位）、`contents`（归架签条）。模型约束位于 `backend/domain/filter_boxes_model.py`，规则位于 `filter_boxes_service.py`。
+- 光台扫描单 `light_sheets`，字段为 `reel`（胶片卷）、`measured`（四波段实测，缺测为空）、`estimates`（缺项估值）、`estimate_version`（估值版本）、`sealed`（封单）。补测读数落在 `light_readings`，按波段保留每位提交人的读数与 `active/disputed/accepted/rejected` 状态。模型位于 `backend/domain/light_sheets_model.py`，规则位于 `light_sheets_service.py`。
+
+光台凑不齐四个波段时先存实测波段，缺测留空；补测只记录实测读数。复测全谱（`gel_curves` 中 `rechecked` 记录）拟合两成分 NMF 后凭实测波段估缺项，分不清两种成分则整列留空。两人补测不同波段各自入账，同一波段读数不合即转争议，由复核员裁定采信哪条。每次补测或裁定都推进 `estimate_version` 作废旧估值，乱序回来的旧结果拒绝入账。仅当四波段实测齐全且无争议时复核员才可签认封单；估值不进入 `gel_curves`/NMF 送算目标或参考。
 
 团队为模拟的5 人舞台器材库，负责将备用透光片归入片盒。
 
@@ -54,6 +57,7 @@ Compose 运行 Nginx、Python FastAPI、独立 Redis 消费进程、SQL 数据�
 | 可见波段扫描 | `/gel_curves` /gel_curves/scan-gel，/gel_curves/recheck-curve | `frontend/src/pages/gel_curves.js` |
 | 成分谱签条 | `/color_profiles` /color_profiles/decompose-gel，/color_profiles/save-components | `frontend/src/pages/color_profiles.js` |
 | 色片收纳盒 | `/filter_boxes` /filter_boxes/store-profile，/filter_boxes/pull-profile | `frontend/src/pages/filter_boxes.js` |
+| 光台扫描单与补测 | `/light_sheets` /light_sheets/open-sheet，/light_sheets/add-reading，/light_sheets/adjudicate-reading，/light_sheets/estimate-sheet，/light_sheets/save-estimate，/light_sheets/seal-sheet | `frontend/src/pages/light_sheets.js` |
 
 SQL 实体与约束在 `backend/domain` 下维护。前端使用原生 ES modules。核心算子为 NMF。将非负透过率矩阵做两成分 NMF，报告系数和重构绝对均误。
 
